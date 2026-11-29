@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
 
         txtBuscar.setOnQueryTextListener(this);
 
-        // Light sensor
+        // S
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
         luz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
         listener = new SensorEventListener() {

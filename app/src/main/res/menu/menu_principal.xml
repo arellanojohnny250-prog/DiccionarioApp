@@ -7,5 +7,9 @@
     <item
         android:id="@+id/menuNuevo"
         android:title="@string/Menu_Nuevo" />
+    <item
+        android:id="@+id/menuModoOscuro"
+        android:title="Modo oscuro" />
+
 </menu>
 

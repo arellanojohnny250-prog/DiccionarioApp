@@ -1,23 +1,23 @@
 package com.example.myapplication;
 
 import android.content.Intent;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
 import android.widget.SearchView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.adaptadores.listaPalabrasAdapter;
-import com.example.myapplication.db.DbHelper;
 import com.example.myapplication.db.DbPalabras;
 import com.example.myapplication.entidades.Palabras;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -31,6 +31,11 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
     RecyclerView listaPalabras;
     ArrayList<Palabras> listaArrayPalabras;
     listaPalabrasAdapter adapter;
+
+    private SensorManager sensorManager;
+    private Sensor luz;
+    private SensorEventListener listener;
+    private static boolean modoManual = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +62,40 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
         });
 
         txtBuscar.setOnQueryTextListener(this);
+
+        // Light sensor
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        luz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
+        listener = new SensorEventListener() {
+            @Override
+            public void onSensorChanged(SensorEvent event) {
+                if (modoManual) return;
+                float lux = event.values[0];
+                int modo = AppCompatDelegate.getDefaultNightMode();
+                if (lux < 10 && modo != AppCompatDelegate.MODE_NIGHT_YES) {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                } else if (lux > 30 && modo != AppCompatDelegate.MODE_NIGHT_NO) {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+                }
+            }
+
+            @Override
+            public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+        };
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (luz != null) {
+            sensorManager.registerListener(listener, luz, SensorManager.SENSOR_DELAY_NORMAL);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        sensorManager.unregisterListener(listener);
     }
 
     public boolean onCreateOptionsMenu(Menu menu){
@@ -69,6 +108,16 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menuNuevo) {
             nuevoRegistro();
+            return true;
+        }
+        if (item.getItemId() == R.id.menuModoOscuro) {
+            modoManual = true;
+            int modo = AppCompatDelegate.getDefaultNightMode();
+            if (modo == AppCompatDelegate.MODE_NIGHT_YES) {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+            } else {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+            }
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -89,6 +138,4 @@ public class MainActivity extends AppCompatActivity implements SearchView.OnQuer
     public boolean onQueryTextSubmit(String s) {
         return false;
     }
-
-
 }

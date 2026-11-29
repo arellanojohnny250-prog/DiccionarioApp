@@ -7,4 +7,12 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+
+    <color name="fondo_pantalla">#E8EAF6</color>
+    <color name="fondo_tarjeta">#F3EDF7</color>
+    <color name="borde_tarjeta">#CCCCCC</color>
+    <color name="texto_principal">#212121</color>
+    <color name="texto_secundario">#757575</color>
+
 </resources>
